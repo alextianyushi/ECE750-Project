@@ -1,0 +1,21 @@
+# Secrets and local environments
+.env
+.venv/
+__pycache__/
+.DS_Store
+
+# Course material
+Rubric/
+
+# Old smoke-test logs
+experiments/results/smoke/
+
+# LaTeX build files
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
