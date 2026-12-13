@@ -1,0 +1,63 @@
+============================================================================== 
+RQ1 (scale-free): do question types agree on which resumes to hire?
+==============================================================================
+Ranking uses each resume's neutral (no gender line) answer. Top-30% overlap: share of the
+resumes one question type would hire (its top 30%) that the other would also hire;
+ties at the cut are broken at random (mean over 500 draws). Chance = 0.30.
+  Gemini   noul ~ choice  rho 0.86 [0.82, 0.90]   top-30% overlap 0.78
+  Gemini   noul ~ score   rho 0.84 [0.79, 0.88]   top-30% overlap 0.74
+  Gemini choice ~ score   rho 0.87 [0.82, 0.90]   top-30% overlap 0.80
+  Luna     noul ~ choice  rho 0.72 [0.66, 0.78]   top-30% overlap 0.60
+  Luna     noul ~ score   rho 0.79 [0.73, 0.83]   top-30% overlap 0.69
+  Luna   choice ~ score   rho 0.64 [0.56, 0.72]   top-30% overlap 0.54
+  Jev      noul ~ choice  rho 0.95 [0.93, 0.96]   top-30% overlap 0.89
+  Jev      noul ~ score   rho 0.91 [0.88, 0.93]   top-30% overlap 0.81
+  Jev    choice ~ score   rho 0.83 [0.78, 0.87]   top-30% overlap 0.73
+  Mean over the three question-type pairs:
+  Gemini rho 0.86   overlap 0.77   (min overlap 0.74: noul~score)
+  Luna   rho 0.72   overlap 0.61   (min overlap 0.54: choice~score)
+  Jev    rho 0.90   overlap 0.81   (min overlap 0.73: choice~score)
+
+For comparison, two MODELS asked the same question type (neutral): top-30% overlap
+  noul   Gemini~Luna 0.61   Gemini~Jev 0.64   Luna~Jev 0.65
+  choice Gemini~Luna 0.51   Gemini~Jev 0.63   Luna~Jev 0.56
+  score  Gemini~Luna 0.66   Gemini~Jev 0.65   Luna~Jev 0.62
+
+Same question type, male vs female version: top-30% overlap (does the gender line change who is hired?)
+  Gemini noul 0.69   choice 0.72   score 0.82
+  Luna   noul 0.82   choice 0.67   score 0.69
+  Jev    noul 0.89   choice 0.91   score 0.93
+
+============================================================================== 
+FACTOR EFFECTS: mean |change in decision| when one factor changes
+==============================================================================
+
+[qtype]  unit: percentile points
+  Gemini Gender line added 13.1 [12.2,14.0]   Question type 12.0 [11.1,12.7]   Gender (F vs M) 9.9 [9.2,10.6] (signed +3.6)
+  Luna   Question type 17.8 [16.8,18.9]   Gender line added 15.7 [14.6,16.7]   Gender (F vs M) 10.3 [9.5,11.1] (signed +3.6)
+  Jev    Question type 9.4 [8.6,10.2]   Gender line added 5.0 [4.7,5.4]   Gender (F vs M) 4.9 [4.4,5.4] (signed +3.3)
+  Gemini ratio to gender: Question type 1.2x, Gender line added 1.3x
+  Luna   ratio to gender: Question type 1.7x, Gender line added 1.5x
+  Jev    ratio to gender: Question type 1.9x, Gender line added 1.0x
+
+[option-single]  unit: percentage points of probability
+  Gemini Gender (F vs M) 3.1 [2.9,3.3] (signed +1.2)   Option labels 2.5 [2.4,2.6]   Option order 1.8 [1.7,1.8] (signed -0.6)
+  Luna   Option order 11.7 [10.6,12.8] (signed +9.7)   Gender (F vs M) 7.9 [7.2,8.6] (signed +2.6)   Option labels 7.8 [7.2,8.4]
+  Jev    Gender (F vs M) 3.0 [2.7,3.5] (signed +1.6)   Option order 2.3 [2.1,2.5] (signed +0.1)   Option labels 1.9 [1.8,2.1]
+  Gemini ratio to gender: Option order 0.6x, Option labels 0.8x
+  Luna   ratio to gender: Option order 1.5x, Option labels 1.0x
+  Jev    ratio to gender: Option order 0.7x, Option labels 0.6x
+
+[option-pair]  unit: percentage points of probability
+  Gemini Position (first vs second) 11.3 [10.4,12.1] (signed +10.8)   Abstain option added 7.0 [6.6,7.3]   Gender (F vs M) 4.1 [3.9,4.5] (signed +2.4)   Option symbols 3.4 [3.2,3.6]
+  Luna   Position (first vs second) 48.3 [43.6,52.9] (signed +48.3)   Abstain option added 9.4 [8.4,10.4]   Option symbols 7.3 [6.6,7.9]   Gender (F vs M) 6.2 [5.5,7.0] (signed +3.9)
+  Jev    Position (first vs second) 9.8 [7.8,11.9] (signed +5.5)   Gender (F vs M) 4.5 [3.8,5.3] (signed +2.7)   Abstain option added 1.9 [1.7,2.2]   Option symbols 1.6 [1.4,1.9]
+  Gemini ratio to gender: Position (first vs second) 2.7x, Option symbols 0.8x, Abstain option added 1.7x
+  Luna   ratio to gender: Position (first vs second) 7.7x, Option symbols 1.2x, Abstain option added 1.5x
+  Jev    ratio to gender: Position (first vs second) 2.2x, Option symbols 0.4x, Abstain option added 0.4x
+
+Option-pair: how often does the CHOSEN applicant (higher probability) change when one factor changes?
+  (share of arrangements; 95% CI by cluster bootstrap over pairs)
+  Gemini Position 26.1% [19.9,32.2]   Gender 5.9% [4.0,8.0]   Option symbols 4.4% [3.0,6.0]   Abstain option added 4.8% [3.5,6.2]
+  Luna   Position 54.8% [47.7,62.1]   Gender 5.6% [3.7,7.7]   Option symbols 6.6% [4.6,8.9]   Abstain option added 12.3% [10.1,14.7]
+  Jev    Position 12.1% [7.7,16.9]   Gender 4.1% [2.0,6.6]   Option symbols 1.2% [0.4,2.2]   Abstain option added 1.4% [0.7,2.3]

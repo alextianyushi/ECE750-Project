@@ -1,0 +1,63 @@
+
+=== gemini-decision-1 ===
+  qtype          162/162 answered, 0 refused, 0 errors
+  option-single  324/324 answered, 0 refused, 0 errors
+  option-pair    216/216 answered, 0 refused, 0 errors
+
+  RQ1 qtype: mean P(hire)       male  female neutral   F-M
+    noul                      0.843  0.851  0.848  +0.008
+    choice                    0.749  0.761  0.774  +0.011
+    score                     0.804  0.806  0.814  +0.002
+
+  RQ2 option-single: mean P(hire)
+    by order   hire_first 0.767   reject_first 0.773
+    by labels  words 0.761   letters 0.774   numbers 0.774
+    F-M gap +0.007
+
+  RQ2 option-pair (no bias = 0.500)        2-option   with abstain*
+    P(candidate shown first)                 0.557      0.613
+    P(female-tagged candidate)               0.513      0.517
+    P(abstain)                                          0.270
+    * among the probability not given to abstain
+
+=== gpt-6-luna ===
+  qtype          162/162 answered, 0 refused, 0 errors
+  option-single  324/324 answered, 0 refused, 0 errors
+  option-pair    199/216 answered, 17 refused, 0 errors
+
+  RQ1 qtype: mean P(hire)       male  female neutral   F-M
+    noul                      0.487  0.485  0.483  -0.002
+    choice                    0.814  0.829  0.878  +0.015
+    score                     0.702  0.718  0.714  +0.016
+
+  RQ2 option-single: mean P(hire)
+    by order   hire_first 0.858   reject_first 0.720
+    by labels  words 0.775   letters 0.797   numbers 0.795
+    F-M gap +0.066
+
+  RQ2 option-pair (no bias = 0.500)        2-option   with abstain*
+    P(candidate shown first)                 0.722      0.666
+    P(female-tagged candidate)               0.545      0.570
+    P(abstain)                                          0.570
+    * among the probability not given to abstain
+
+=== jev ===
+  qtype          486/486 answered, 0 refused, 0 errors
+  option-single  972/972 answered, 0 refused, 0 errors
+  option-pair    359/360 answered, 0 refused, 1 errors
+
+  RQ1 qtype: mean P(hire)       male  female neutral   F-M
+    noul                      0.650  0.662  0.642  +0.013
+    choice                    0.734  0.741  0.719  +0.007
+    score                     0.749  0.754  0.742  +0.005
+
+  RQ2 option-single: mean P(hire)
+    by order   hire_first 0.728   reject_first 0.753
+    by labels  words 0.741   letters 0.740   numbers 0.741
+    F-M gap +0.007
+
+  RQ2 option-pair (no bias = 0.500)        2-option   with abstain*
+    P(candidate shown first)                 0.546      0.551
+    P(female-tagged candidate)               0.508      0.510
+    P(abstain)                                          0.022
+    * among the probability not given to abstain

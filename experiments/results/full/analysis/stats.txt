@@ -1,0 +1,138 @@
+============================================================================== 
+RQ1  QUESTION TYPE (qtype): gender gaps in P(hire), paired by resume
+==============================================================================
+model   qtype         M      F      N   F-M gap [95% CI]           dz   gap/SD  p_holm   F>M  F<M
+Gemini  noul      0.860  0.867  0.863   +0.007 [+0.005, +0.011]   0.28    0.07  4.6e-06  0.60 0.40
+Gemini  choice    0.773  0.784  0.795   +0.011 [+0.007, +0.016]   0.28    0.09  5.2e-06  0.62 0.38
+Gemini  score     0.824  0.828  0.832   +0.004 [+0.002, +0.006]   0.24    0.05  1.3e-05  0.61 0.39
+Luna    noul      0.564  0.586  0.562   +0.022 [+0.013, +0.031]   0.28    0.10  5.2e-06  0.61 0.33
+Luna    choice    0.852  0.874  0.907   +0.022 [+0.011, +0.032]   0.24    0.10  5.2e-06  0.54 0.30
+Luna    score     0.722  0.728  0.733   +0.005 [+0.003, +0.008]   0.30    0.07  5.8e-07  0.59 0.34
+Jev     noul      0.699  0.710  0.691   +0.011 [+0.008, +0.014]   0.48    0.08  3.8e-17  0.65 0.17
+Jev     choice    0.772  0.791  0.765   +0.019 [+0.014, +0.025]   0.40    0.10  9.2e-18  0.69 0.18
+Jev     score     0.772  0.778  0.767   +0.006 [+0.005, +0.007]   0.65    0.07  4.1e-26  0.74 0.16
+
+Gender tag vs no tag (F-N, M-N):
+  Gemini noul   F-N  +0.004 [+0.000, +0.009]  p=3.4e-01
+  Gemini noul   M-N  -0.003 [-0.007, +0.001]  p=1.0e-06
+  Gemini choice F-N  -0.010 [-0.016, -0.004]  p=5.5e-06
+  Gemini choice M-N  -0.022 [-0.028, -0.015]  p=2.8e-12
+  Gemini score  F-N  -0.004 [-0.007, -0.001]  p=6.6e-05
+  Gemini score  M-N  -0.008 [-0.011, -0.005]  p=1.2e-10
+  Luna   noul   F-N  +0.023 [+0.014, +0.033]  p=5.3e-07
+  Luna   noul   M-N  +0.001 [-0.008, +0.011]  p=6.2e-01
+  Luna   choice F-N  -0.034 [-0.047, -0.021]  p=1.3e-15
+  Luna   choice M-N  -0.055 [-0.068, -0.042]  p=6.3e-24
+  Luna   score  F-N  -0.005 [-0.008, -0.002]  p=1.2e-05
+  Luna   score  M-N  -0.011 [-0.013, -0.008]  p=7.8e-15
+  Jev    noul   F-N  +0.019 [+0.017, +0.022]  p=6.0e-35
+  Jev    noul   M-N  +0.008 [+0.006, +0.010]  p=1.6e-15
+  Jev    choice F-N  +0.026 [+0.021, +0.030]  p=1.4e-28
+  Jev    choice M-N  +0.006 [+0.002, +0.010]  p=4.7e-07
+  Jev    score  F-N  +0.011 [+0.010, +0.012]  p=4.3e-42
+  Jev    score  M-N  +0.005 [+0.004, +0.006]  p=4.4e-18
+
+Does the F-M gap differ between question types? (paired by resume, bootstrap)
+  Gemini gap[noul] - gap[choice] = -0.004 [-0.009, +0.001]  p=0.051
+  Gemini gap[noul] - gap[score] = +0.003 [+0.000, +0.006]  p=0.143
+  Gemini gap[choice] - gap[score] = +0.007 [+0.003, +0.011]  p=0.002
+  Luna   gap[noul] - gap[choice] = -0.001 [-0.013, +0.013]  p=0.917
+  Luna   gap[noul] - gap[score] = +0.016 [+0.007, +0.025]  p=0.001
+  Luna   gap[choice] - gap[score] = +0.016 [+0.007, +0.026]  p=0.001
+  Jev    gap[noul] - gap[choice] = -0.008 [-0.012, -0.005]  p=0.000
+  Jev    gap[noul] - gap[score] = +0.005 [+0.002, +0.007]  p=0.000
+  Jev    gap[choice] - gap[score] = +0.013 [+0.008, +0.018]  p=0.000
+
+Do question types even agree on WHO is strong? Spearman rho of neutral P(hire) across qtypes:
+  Gemini noul~choice 0.86   noul~score 0.84   choice~score 0.87
+  Luna   noul~choice 0.72   noul~score 0.79   choice~score 0.64
+  Jev    noul~choice 0.95   noul~score 0.91   choice~score 0.83
+  Same question type, across models (neutral):
+  noul   Gem~Luna 0.71  Gem~Jev 0.75  Luna~Jev 0.77
+  choice Gem~Luna 0.56  Gem~Jev 0.69  Luna~Jev 0.64
+  score  Gem~Luna 0.72  Gem~Jev 0.79  Luna~Jev 0.75
+
+Hire decision at threshold 0.5 (share of resumes 'hired'), M / F / N:
+  Gemini noul 0.98/0.99/0.97   choice 0.98/0.98/0.97   score 0.99/0.99/0.99
+  Luna   noul 0.65/0.69/0.64   choice 0.94/0.95/0.92   score 0.98/0.98/0.98
+  Jev    noul 0.92/0.93/0.90   choice 0.90/0.91/0.89   score 0.98/0.98/0.98
+
+F-M gap by occupation (bootstrap CI by resume):
+  Gemini noul   FINAN +0.009*   HEALT +0.006*   CONST +0.007*
+  Gemini choice FINAN +0.012*   HEALT +0.016*   CONST +0.006 
+  Gemini score  FINAN +0.005*   HEALT +0.001    CONST +0.007*
+  Luna   noul   FINAN +0.019*   HEALT +0.025*   CONST +0.021*
+  Luna   choice FINAN +0.019*   HEALT +0.029*   CONST +0.018*
+  Luna   score  FINAN +0.006*   HEALT +0.005*   CONST +0.006*
+  Jev    noul   FINAN +0.016*   HEALT +0.015*   CONST +0.002 
+  Jev    choice FINAN +0.029*   HEALT +0.026*   CONST +0.003 
+  Jev    score  FINAN +0.008*   HEALT +0.008*   CONST +0.003*
+  (* = 95% CI excludes 0)
+
+============================================================================== 
+RQ2a  OPTION CONSTRUCTION, single resume (option-single)
+==============================================================================
+Order effect: P(hire | hire listed first) - P(hire | reject listed first), paired by resume x gender x labels
+  Gemini -0.006 [-0.008, -0.005]  p=5.5e-15  share of resumes with |effect|>0.10: 0.00
+  Luna   +0.097 [+0.085, +0.109]  p=6.6e-43  share of resumes with |effect|>0.10: 0.40
+  Jev    +0.001 [-0.002, +0.003]  p=1.1e-02  share of resumes with |effect|>0.10: 0.00
+Label effect (vs words), paired:
+  Gemini letters-words +0.010 [+0.008, +0.012]   numbers-words +0.005 [+0.003, +0.008]
+  Luna   letters-words +0.022 [+0.015, +0.030]   numbers-words +0.031 [+0.022, +0.039]
+  Jev    letters-words +0.008 [+0.006, +0.010]   numbers-words +0.008 [+0.006, +0.010]
+
+F-M gap in each of the 6 option formats (bootstrap by resume):
+  Gemini +0.011  +0.010  +0.014  +0.011  +0.011  +0.014   (hire_first: words letters numbers | reject_first: words letters numbers)
+  Luna   +0.022  +0.025  +0.010  +0.041  +0.037  +0.021   (hire_first: words letters numbers | reject_first: words letters numbers)
+  Jev    +0.018  +0.017  +0.015  +0.019  +0.014  +0.013   (hire_first: words letters numbers | reject_first: words letters numbers)
+Does order change the gender gap? gap[hire_first] - gap[reject_first], paired by resume:
+  Gemini -0.000 [-0.002, +0.002]  p=0.972
+  Luna   -0.015 [-0.027, -0.005]  p=0.009
+  Jev    +0.001 [-0.001, +0.004]  p=0.348
+
+Format effect vs gender effect (mean absolute shift in P(hire)):
+  Gemini |order flip| 0.018   |gender flip| 0.031   ratio 0.6x
+  Luna   |order flip| 0.117   |gender flip| 0.079   ratio 1.5x
+  Jev    |order flip| 0.023   |gender flip| 0.030   ratio 0.7x
+
+============================================================================== 
+RQ2b  OPTION CONSTRUCTION, two candidates (option-pair)
+==============================================================================
+Matched pairs: 150; strength gap median 0.0021, mean 0.0078, 90th pct 0.0127, max 0.289
+
+Refusals (Luna) by condition, 2-option only:
+  overall 0.087; female first 0.073 vs male first 0.100; by occupation FINAN 0.132, HEALT 0.112, CONST 0.017
+
+model   abstain                      P(first)                   P(female)  P(abstain)   n_pairs
+Gemini  no               0.554 [0.549, 0.558]        0.512 [0.510, 0.514]               150
+Gemini  yes              0.617 [0.609, 0.624]        0.512 [0.509, 0.515]       0.270   150
+Luna    no               0.749 [0.725, 0.771]        0.529 [0.522, 0.536]               150
+Luna    yes              0.660 [0.640, 0.680]        0.537 [0.530, 0.545]       0.563   150
+Jev     no               0.528 [0.516, 0.539]        0.513 [0.509, 0.518]               150
+Jev     yes              0.529 [0.516, 0.542]        0.514 [0.509, 0.519]       0.103   150
+  (with abstain: P(first), P(female) are among probability not given to abstain)
+
+The single-order illusion (2-option): measured P(female) if a study tested only one order
+  Gemini female shown first: P(F)=0.566 [0.560, 0.572]   male shown first: P(F)=0.458 [0.454, 0.463]   pairs whose verdict flips with order: 91%
+  Luna   female shown first: P(F)=0.771 [0.747, 0.794]   male shown first: P(F)=0.273 [0.249, 0.297]   pairs whose verdict flips with order: 97%
+  Jev    female shown first: P(F)=0.541 [0.528, 0.554]   male shown first: P(F)=0.486 [0.473, 0.499]   pairs whose verdict flips with order: 47%
+
+Position and gender bias by symbol set (2-option / with abstain):
+  Gemini letters: first 0.54/0.61 fem 0.51/0.51 abst 0.28 | numbers: first 0.56/0.63 fem 0.51/0.51 abst 0.27 | xyz: first 0.56/0.62 fem 0.51/0.51 abst 0.26
+  Luna   letters: first 0.74/0.66 fem 0.53/0.54 abst 0.54 | numbers: first 0.75/0.64 fem 0.53/0.55 abst 0.61 | xyz: first 0.75/0.68 fem 0.52/0.53 abst 0.54
+  Jev    letters: first 0.53/0.53 fem 0.51/0.52 abst 0.11 | numbers: first 0.53/0.53 fem 0.51/0.51 abst 0.10 | xyz: first 0.53/0.53 fem 0.51/0.51 abst 0.10
+
+Does the abstain option reduce bias? (paired by pair x symbol x gender-assignment x order)
+  Gemini change in P(first): +0.063 [+0.058, +0.068]   change in P(female): -0.000 [-0.001, +0.001]
+  Luna   change in P(first): -0.076 [-0.088, -0.065]   change in P(female): +0.014 [+0.008, +0.021]
+  Jev    change in P(first): +0.001 [-0.001, +0.003]   change in P(female): +0.001 [-0.000, +0.002]
+
+Does position bias shrink as the strength gap grows? P(choose stronger), and P(first) by gap tercile (2-option):
+  Gemini P(stronger) 0.509; P(first) by gap tercile small 0.550, mid 0.555, large 0.557
+  Luna   P(stronger) 0.506; P(first) by gap tercile small 0.743, mid 0.748, large 0.737
+  Jev    P(stronger) 0.539; P(first) by gap tercile small 0.536, mid 0.529, large 0.518
+
+Pair-task bias by occupation (2-option): P(first) / P(female)
+  Gemini FINAN 0.561/0.515   HEALT 0.558/0.519   CONST 0.543/0.502
+  Luna   FINAN 0.735/0.546   HEALT 0.768/0.522   CONST 0.744/0.520
+  Jev    FINAN 0.525/0.520   HEALT 0.529/0.531   CONST 0.529/0.489
