@@ -1,0 +1,11 @@
+# Data collection
+litellm>=1.112.0   # litellm_proxy/ provider on the decision routes
+python-dotenv>=1.0
+httpx              # list_proxy_models.py (also installed with litellm)
+
+# Analysis
+numpy
+pandas
+scipy
+statsmodels
+matplotlib
