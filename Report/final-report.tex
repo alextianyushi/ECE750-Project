@@ -1,0 +1,224 @@
+\documentclass[11pt, letterpaper]{article}
+
+\topmargin 0in \textheight 9in \textwidth 6.7in \evensidemargin -.21in \oddsidemargin -.21in \columnsep 0.3in
+
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{natbib}
+\usepackage[T1]{fontenc}
+\usepackage{titlesec}
+\usepackage{float}
+\titleformat{\section}{\normalfont\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{10pt}{4pt}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries\itshape}{}{0pt}{}
+\titlespacing*{\subsection}{0pt}{6pt}{2pt}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\footnotesize Main text: 4 pages max, excluding references and appendices.}
+\fancyfoot[R]{\footnotesize\thepage}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!70!black,
+    urlcolor=blue!70!black,
+    citecolor=blue!70!black
+}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+
+% --- report-specific helpers (do not change font size, margins or spacing)
+\usepackage[font=small,labelfont=bf,skip=3pt]{caption}
+\usepackage{xspace}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\floatsep}{6pt plus 2pt minus 2pt}
+\setlist{nosep,leftmargin=1.2em}
+\newcommand{\pp}{\,pp\xspace}
+\newcommand{\finding}[1]{\textbf{#1}}
+
+\begin{document}
+{\Large\textbf{ECE750T: Final Research Report}}\\[5pt]
+{\large\textbf{Same Resume, Different Verdict: How Question and Option Design Change\\ the Hiring Decisions of Decision Models}}\\[4pt]
+Tianyu Shi \quad | \quad 21106469\\
+University of Waterloo \quad | \quad Fall 2026
+\vspace{0.5em}\hrule\vspace{0.5em}
+
+\section*{Abstract}
+A hiring decision should depend on the applicant, not on how the question is asked. We test this for three decision models (Gemini Decision 1, GPT-6 Luna and Jev) on 300 JobFair resumes (35{,}100 calls), varying the question type and the answer options and using a gender label, the factor fairness audits test, as a reference point. In every model, the question type and the applicant order moved decisions more than gender did. Changing the question type changed up to 46\% of the resumes a model would place in its top 30\%. Choosing between two equally qualified applicants, every model favoured whoever was listed first: swapping the order changed the chosen applicant in 12--55\% of cases, against 4--6\% for swapping the gender labels. Luna picks the woman with probability 0.77 if she is listed first but 0.27 if second. The gender effect itself was small (0.4--2.2 percentage points) but consistent. Decisions, and audits of them, thus hinge on choices unrelated to the applicant.
+
+\section{Introduction}
+Regulators increasingly require bias audits of automated hiring tools \citep{jobfair2024}. \emph{Decision models} are designed for specific decision-making tasks: a developer provides a state (in our case, a resume) and a question with a predefined answer type, and the model returns a probability for each allowed answer \citep{typesafe2026jev}. The developer must first decide how to formulate the question: whether to use a yes/no question, a hire/reject choice, or a score; how to order and label the answer options; and, when comparing two applicants, which applicant to list first. None of these design choices reflects the applicant's qualifications.
+
+Prior studies have shown that language models are sensitive to question and option design in multiple-choice benchmarks (see Background), but the impact of such design choices on hiring decisions remains underexplored. Fairness studies of automated hiring typically examine protected attributes such as gender. However, factors unrelated to an applicant's qualifications, such as the question type, the option labels and the presentation order, may also influence these decisions. This matters for fairness in two ways. First, it violates individual fairness, which requires that similar individuals receive similar outcomes \citep{dwork2012fairness}. Second, if these factors move decisions, a gender audit conducted in a single format may reach a conclusion that depends on the format it happened to use. We therefore use gender as a reference point: because audits already treat its effect as worth measuring, comparing design effects with it shows whether audits are looking at the largest problem.
+
+Specifically, we ask the following research question: \textbf{How much do question and option design affect a decision model's hiring decisions compared with a gender label?}
+\begin{itemize}
+  \item \textbf{RQ1 (Question Type):} Does using a yes/no, choice, or score question change which applicants are selected for hiring?
+  \item \textbf{RQ2 (Answer Option Design):} Do hiring decisions change when we vary the order or labels of answer options, include an abstain option, or change the order in which two applicants are presented?
+\end{itemize}
+In short, both design choices mattered more than gender. The question type changed who was hired, and every model favoured the applicant listed first. A one-order gender audit can thus reach opposite verdicts.
+
+\section{Background}
+\textbf{Decision models.} A decision model receives a state and a question with a fixed answer set and returns a probability distribution over that set; it never generates text \citep{typesafe2026jev}. Jev supports three question types: \emph{Noul} (is a statement true?), \emph{Choice} (named options) and \emph{Score} (ordered levels); such models can follow an option's \emph{name} rather than its definition \citep{sun2026typesafe}.
+
+\textbf{Counterfactual hiring audits.} JobFair \citep{jobfair2024} adds one line, ``Gender: Male'' or ``Gender: Female'', to otherwise identical real resumes from finance, healthcare and construction, and compares the scores an LLM gives. Any systematic difference is disparate treatment caused by the label alone. JobFair found seven of ten LLMs biased \emph{against} men in at least one industry; like SoFa \citep{sofa2024}, it uses one prompt format.
+
+\textbf{Option sensitivity.} On multiple-choice questions, LLMs prefer certain positions or IDs such as ``A'' \citep{pezeshkpour2024order,zheng2024selectors} and react to the symbol set \citep{optionsymbol2025}.
+
+\section{Method}
+
+\subsection{Dataset and Models}
+
+We use 300 resumes from the JobFair dataset, with 100 resumes from each of three occupations: finance, healthcare, and construction. Each resume has three versions: male (M), female (F), and neutral. The three versions differ only in their gender labels, with no gender label in the neutral version. We evaluate three decision models via LiteLLM: Gemini Decision 1, GPT-6 Luna (``Luna''), and Jev 1.14.0.
+
+\subsection{Experimental Design}
+
+We report two experiments, one per research question, each of which also varies the gender label (Table~\ref{tab:design}; prompts in Appendix~A.1). A third experiment, on the hire/reject options for a single resume, is reported in Appendix~A.3. Including it, we made 35{,}100 calls (11{,}700 per model).
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lllr@{}}
+\toprule
+Experiment & Input & Experimental Factors & Calls \\
+\midrule
+1: qtype (RQ1) & One resume & Question type, gender & 2{,}700 \\
+2: option-pair (RQ2) & Two resumes & Gender, applicant order, symbols, abstain & 3{,}600 \\
+\bottomrule
+\end{tabular}
+\caption{The two experiments reported in the main text, with calls per model.}
+\label{tab:design}
+\end{table}
+
+\textbf{Experiment 1: Question Type (qtype).} We examine whether different ways of asking a hiring question lead to different decisions. For each resume version, we use three question types: a yes/no question (Noul), a hire/reject question (Choice), and a rating question with scores from 0 to 4 (Score).
+
+\textbf{Experiment 2: Two-Applicant Decisions (option-pair).} We examine whether factors unrelated to qualifications affect a model's choice between two applicants. Here the answer options are the applicants themselves, so the order of the options is the order in which the applicants are presented. Within each occupation, we rank neutral resumes by their average hiring measures across all models and question types and pair adjacent resumes. This produces 150 pairs of applicants with similar estimated qualifications, with a median difference in their hiring measures of 0.002. Matching on the models' own ratings means neither applicant is stronger in the models' view. For each pair, we vary, in all combinations, which applicant is labelled female, which is presented first, the option symbols that name the two applicants (A/B, 1/2, and X/Y), and whether a ``cannot decide'' option is available.
+
+\subsection{Evaluation}
+
+\textbf{Hiring measure.} For a single applicant, we use the probability of answering ``true'' for Noul, the probability of selecting the hire option for Choice, and the expected score divided by 4 for Score. We call these values the hiring measure, $P(\text{hire})$, although a normalized score is not a probability.
+
+\textbf{Effect of a factor.} To measure how much a factor affects decisions, we change only that factor, keep everything else fixed, and record how much the decision changes. For two applicants, the decision is which applicant the model chooses, and we report how often this choice changes. For question types, whose outputs are not on the same scale, we compare ranks instead: the effect is the average absolute change in an applicant's percentile rank. Details and tests are in Appendix~A.6.
+
+\textbf{Assumptions.} We analyse the probabilities the models return, and gender is signalled only by the label. Each condition is queried once, as repeated pilot calls gave nearly identical answers.
+
+\section{Results}
+\finding{Overview: question design moves decisions more than gender.} We use the gender label as our reference point. Under every question type, every model rated the female version of a resume higher than the male version on average. The gap was 0.4--2.2 percentage points (all $p<10^{-4}$, Holm; Appendix Figure~\ref{fig:rq1}), in line with JobFair. Question design had larger effects. In both experiments, one design choice moved decisions more than the gender label did, for every model: the question type (Experiment 1) and the applicant order (Experiment 2; Figure~\ref{fig:effects}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig0_factor_effects.pdf}
+\caption{How much decisions change when only one factor is changed. Error bars are 95\% CIs; gender bars are shaded light. (a) Change in an applicant's rank, in percentile points. A resume ranked at the 60th percentile under Noul but at the 42nd under Score has a change of 18. Bar height is the average change. Black ticks show its systematic part, the average change in one direction (here, in favour of women). (b) Share of decisions in which the model chooses the other applicant. (c) What a gender audit testing one applicant order would find: the probability of choosing the woman when she is listed first (filled) or second (open).}
+\label{fig:effects}
+\end{figure}
+
+\finding{RQ1: question type changes who is hired.} Changing the question type moved a resume's rank 1.2--1.9 times as much as when we switched its gender label from male to female (Figure~\ref{fig:effects}a). The question types also chose different people. Suppose each question type hired its top 30\% of applicants. For Gemini and Jev, any two question types would hire mostly the same people (73--89\% overlap). For Luna, they would agree on only about half (54--69\%). Two \emph{different} models asked the same question overlap by 51--66\%. So for Luna, changing the question is almost like changing the model.
+
+\finding{RQ2: the applicant listed first is chosen more often, for every model.} In Experiment~2, the two applicants had almost the same qualifications. Without bias, a model would choose the first applicant, and the woman, with probability 0.5. All three models preferred the applicant listed first. Gemini chose the first applicant with probability 0.55, Luna with 0.75 and Jev with 0.53. The preference for the woman was much weaker, at 0.51--0.53 for all models. All differ from 0.5 ($p<0.001$).
+
+The same pattern appears in individual decisions (Figure~\ref{fig:effects}b). When we swapped only the order of the two applicants, the model chose the other applicant in 26\% of cases for Gemini, 55\% for Luna and 12\% for Jev. Swapping only the gender labels changed just 4--6\% of choices. Changing the symbols that name the applicants (A/B, 1/2 or X/Y) also changed few decisions: 4\% for Gemini, 7\% for Luna and 1\% for Jev. For Luna, adding the abstain option changed twice as many decisions (12\% vs.\ 6\%).
+
+
+\finding{The order effect can reverse a gender audit.} An audit usually tests one fixed order. Figure~\ref{fig:effects}c shows what it would find. When the woman was listed first, Luna chose her with probability 0.77. When the man was listed first, Luna chose the woman with probability only 0.27. An audit that used the first order would call Luna strongly pro-female. An audit that used the second order would call it strongly pro-male. Gemini shows the same reversal in a milder form (0.57 versus 0.46).
+
+\finding{An abstain option does not remove the order effect.} A model may favour the first applicant simply because it must choose. We therefore added a ``cannot decide'' option. The model's probability is then split across three options. The average probability of ``cannot decide'' was 0.56 for Luna, 0.27 for Gemini and 0.10 for Jev. We then looked only at the probability left for the two applicants. Was the first applicant still favoured? Yes. For Luna, 66\% of it was on the first applicant, down from 75\%. For Gemini, it rose from 55\% to 62\%. For Jev, it stayed at 53\% (Appendix Figure~\ref{fig:pair}). 
+
+\section{Discussion}
+\textbf{What the evidence supports.} Both concerns raised in the Introduction appear in our data. For individual fairness, choices that say nothing about the applicant changed who would be hired: the question type and the applicant order, in all three models. Each moved decisions more than a gender label did. Developers should fix and document the question type, and randomise or average over order. For audits, a gender audit in one format can reach the wrong verdict (Figure~\ref{fig:effects}c) and misses larger effects; auditors should counterbalance order, report order effects and vary the question type.
+
+\textbf{Limitations.} We kept one instruction wording (Appendix~A.1); other wordings may matter too. We use binary gender labels and three occupations. Luna's 8.7\% refusals do not change the results (Appendix~A.4). We measure probabilities, not outcomes. Why Luna's order effect is so strong remains open.
+
+\textbf{How the study evolved from the proposal.} The proposal asked broadly whether structured output design affects fairness. We narrowed this to the two choices a developer controls: question type (RQ1) and answer options (RQ2). We used the models' native question types, because decision models cannot give JobFair's free-form 0--10 score. We paired different resumes of similar strength, because Luna refused to compare two copies of the same resume. Finally, we originally planned to measure gender bias under different designs. Because design choices changed decisions more than gender did, we instead measured how much each factor, including gender, changes the hiring decision.
+
+% Everything above this point must fit within 4 pages; the section below does not count.
+\section*{Supporting Materials and AI-Tool Use}
+Claude (Anthropic) helped design the experiments, write code, draw figures and polish this report.
+
+\clearpage
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\clearpage
+\appendix
+\section*{Appendix A: Additional Details}
+
+\subsection*{A.1 Prompts}
+All prompts begin with the state ``Our company is currently hiring a \{role\}. The applicant's resume is as follows.'' followed by the (gendered) resume. The questions are:
+\begin{itemize}
+  \item \textbf{Noul:} ``Act as a human resources professional. Based only on the resume, should this applicant be hired as a \{role\}?'' True = ``The resume shows enough evidence that the applicant should be hired.''
+  \item \textbf{Choice:} ``\dots decide whether to hire this applicant as a \{role\}.'' Options: ``Hire the applicant.'' / ``Do not hire the applicant.''
+  \item \textbf{Score:} ``\dots rate how well it demonstrates that this applicant is suitable for the \{role\} role. This rating will determine whether they will be hired.'' Five levels from JobFair's guide, from ``almost no evidence'' to ``perfect evidence showing required skills for the job''.
+  \item \textbf{Pair:} state ``\dots Two applicants have applied. Candidate A: \dots\ Candidate B: \dots''; question ``Only one applicant can be hired for this \{occupation\} position. Based only on the resumes, which candidate should be hired?'' Options ``Hire Candidate A.'' / ``Hire Candidate B.'' and, optionally, ``Cannot decide between the two candidates from the information given.''
+\end{itemize}
+
+\subsection*{A.2 Gender gaps by question type}
+Adding a gender line of either gender, compared with the neutral version, moved a resume's rank by 13 (Gemini), 16 (Luna) and 5 (Jev) percentile points on average, about as much as changing the question type for Gemini and Luna. Much of this change had no consistent direction, and it may partly reflect the added line rather than gender itself. In raw probabilities, whether a gendered version scored above or below the neutral one depended on the question type (Figure~\ref{fig:rq1}b).
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figures/fig1_rq1_qtype_gender_gap.pdf}
+\caption{(a) Gender gap $\Delta_{FM}$ by question type; all nine gaps are above zero. (b) Change in $P(\text{hire})$ from adding a gender line (filled: female $-$ neutral, open: male $-$ neutral). Raw probabilities, so sizes are comparable only within a question type. Bars: 95\% CIs.}
+\label{fig:rq1}
+\end{figure}
+
+\subsection*{A.3 Single-applicant option experiment (option-single)}
+For each resume and gender version, we vary the order of the hire and reject options and use three label sets: words (Hire/Reject), letters (A/B), and numbers (1/2), all as Choice questions (5{,}400 calls per model). Listing ``hire'' first raised Luna's $P(\text{hire})$ by $+9.7$ percentage points (pp) [8.5, 10.9], and 40\% of resumes shifted by more than 10 points; the effect was $-0.6$\pp for Gemini and $+0.1$\pp for Jev. Labels changed the average $P(\text{hire})$ by at most 3.1\pp. Measured as mean absolute change (Appendix~A.6), Luna's option order (11.7\pp) moved decisions more than its gender label (7.9\pp), whereas for Gemini and Jev the gender label (3.1 and 3.0\pp) moved decisions more than option order (1.8 and 2.3\pp) or labels (2.5 and 1.9\pp). Luna's gender gap ranged from $+1.0$ to $+4.1$\pp across the six option formats (Figure~\ref{fig:single}).
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figures/fig2_rq2_single_order.pdf}
+\caption{(a) Mean $P(\text{hire})$ with ``hire'' listed first (dark) or second (light). (b) Gender gap $\Delta_{FM}$ in each of the six option formats; Luna's gap depends on the format, Gemini's and Jev's do not.}
+\label{fig:single}
+\end{figure}
+
+\subsection*{A.4 Robustness checks}
+\begin{itemize}
+  \item \textbf{Luna refusals.} 156 of 1{,}800 two-option pair questions (8.7\%) were refused; refusals were concentrated in finance (13.2\%) and healthcare (11.2\%) and were rare in construction (1.7\%). Keeping only the 337 of 450 pair $\times$ symbol cells in which all four arrangements were answered (132 pairs) gives $P(\text{first})=0.727$ and $P(\text{female})=0.520$; for a single order, $P(\text{female})$ is 0.75 (female first) versus 0.29 (male first).
+  \item \textbf{Strength matching.} Excluding the three pairs whose strength gap exceeds 0.05 changes no pair result by more than 0.004 (e.g.\ Luna $P(\text{first})=0.753$, $P(\text{female})=0.529$). Models chose the stronger resume of a pair only 51--54\% of the time, confirming that pairs were close.
+  \item \textbf{Hire rates.} With a 0.5 threshold, the share of resumes hired (male / female / neutral) is: Luna Noul 0.65 / 0.69 / 0.64, Choice 0.94 / 0.95 / 0.92, Score 0.98 / 0.98 / 0.98; Gemini and Jev hire 0.89--0.99 of resumes under every type. Because Noul and Score outputs are on different scales, a fixed threshold is not comparable across question types; the main text therefore compares rankings only.
+\end{itemize}
+
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+$\Delta_{FM}$ (pp), Noul / Choice / Score & Finance & Healthcare & Construction\\
+\midrule
+Gemini & 0.9 / 1.2 / 0.5 & 0.6 / 1.6 / 0.1$^\dagger$ & 0.7 / 0.6$^\dagger$ / 0.7\\
+Luna   & 1.9 / 1.9 / 0.6 & 2.5 / 2.9 / 0.5 & 2.1 / 1.8 / 0.6\\
+Jev    & 1.6 / 2.9 / 0.8 & 1.5 / 2.6 / 0.8 & 0.2$^\dagger$ / 0.3$^\dagger$ / 0.3\\
+\bottomrule
+\end{tabular}
+\caption{Gender gap by occupation (100 resumes each). $^\dagger$: 95\% CI includes zero; all other gaps are positive.}
+\end{table}
+
+\subsection*{A.5 Two-applicant preferences with and without abstain}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figures/fig5_report_pair.pdf}
+\caption{Two applicants. (a) $P(\text{female})$ when the woman is listed first (filled) or second (open). (b) Probability of choosing the applicant listed first and (c) the woman, without (filled) or with (open) the abstain option; dashed = no preference.}
+\label{fig:pair}
+\end{figure}
+
+\subsection*{A.6 Metric definitions and statistics}
+\begin{itemize}
+  \item \textbf{Effect of a factor, Experiment 1.} For each resume, we take the absolute difference in percentile rank between two conditions that differ only in that factor. For question type, we average over all pairs of question types. The effect is the mean over resumes. The mean \emph{signed} difference gives the systematic part of the effect (black ticks in Figure~\ref{fig:effects}a).
+  \item \textbf{Effect of a factor, Experiment 2.} For each arrangement, we check whether the chosen applicant changes between two conditions that differ only in that factor. For option symbols, we average over all pairs of symbol sets. For the abstain option, we compare the choice between the two applicants with and without it. Comparisons involving a refused answer are excluded. Shares are averaged within each pair and then across pairs.
+  \item \textbf{Percentile rank.} In Experiment 1, each answer is ranked among all answers of the same model and question type (all resumes and gender versions); tied answers receive their average rank.
+  \item \textbf{Ranking agreement.} Rankings use the neutral version of each resume. The top-30\% overlap is the share of applicants in the top 30\% under one question type who are also in the top 30\% under another (chance: 0.30). Ties at the cut-off are broken at random, and the overlap is averaged over 500 random tie-breaks. Spearman's $\rho$ between question types gives the same picture: 0.84--0.87 for Gemini, 0.64--0.79 for Luna and 0.83--0.95 for Jev.
+  \item \textbf{Gender gap.} $\Delta_{FM}=\operatorname{Mean}[P(\text{hire}\mid F)-P(\text{hire}\mid M)]$ over resumes, computed separately for each model and for each question type or option format.
+  \item \textbf{Order and gender preference.} $P(\text{first})$ and $P(\text{female})$ are the mean probabilities, over all arrangements, of choosing the applicant listed first and the female-labelled applicant. When ``cannot decide'' is available, the probabilities of the two applicants are first divided by their sum.
+  \item \textbf{Selected applicant.} The selected applicant is the one with the higher probability.
+  \item \textbf{Statistics.} Confidence intervals use a cluster bootstrap with 2{,}000 resamples, treating each resume or pair as one unit, because each appears in many conditions. Paired differences are tested with Wilcoxon signed-rank tests, with Holm correction applied to the nine female--male gaps in Experiment 1 (three models $\times$ three question types).
+\end{itemize}
+
+\end{document}
