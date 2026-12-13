@@ -1,0 +1,162 @@
+\documentclass[11pt, letterpaper]{article}
+
+\topmargin 0in \textheight 9in \textwidth 6.7in \evensidemargin -.21in \oddsidemargin -.21in \columnsep 0.3in
+
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{natbib}
+\usepackage[T1]{fontenc}
+\usepackage{titlesec}
+\titleformat{\section}{\normalfont\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{10pt}{4pt}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\footnotesize Proposal length: 2 pages max, not including references.}
+\fancyfoot[R]{\footnotesize\thepage}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!70!black,
+    urlcolor=blue!70!black,
+    citecolor=blue!70!black
+}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+
+
+\begin{document}
+{\Large\textbf{ECE750T: Research Project Proposal}}\\[5pt]
+{\large\textbf{A Fairness Audit of Decision Models on JobFair}}\\[4pt]
+Tianyu Shi \quad | \quad 21106469\\
+University of Waterloo \quad | \quad Fall 2026
+\vspace{0.5em}\hrule\vspace{0.5em}
+
+% Replace all bracketed text. Keep the eight headings.
+% At most 2 pages excluding references. This template is for the proposal only.
+% Released September 25, 2026. Consult the handout for the submission deadline.
+
+\section*{Q1: Research Question}
+
+\textbf{Research Question:} How fair are decision models when making hiring decisions?
+
+Our project evaluates the fairness of decision models using the JobFair benchmark. We aim to understand the benchmark results and explore whether the design of structured outputs is related to model fairness.
+
+This project relates to \textbf{algorithmic fairness} in Responsible AI. AI models are increasingly used in hiring and other important decisions. Bias in these models may lead to unfair outcomes and discrimination. Our goal is to better understand the fairness of decision models and the factors that may influence it.
+
+\section*{Q2: Prior Work and Limitations}
+
+JobFair provides a benchmark for measuring gender bias in hiring decisions made by LLMs \citep{jobfair2024}. However, it does not evaluate decision models.
+
+SoFa studies demographic bias in language models \citep{sofa2024}. It examines whether models treat different demographic groups fairly. However, it does not focus on hiring decisions or structured output design used in decision models.
+
+Option Symbol Matters studies how answer option formats affect model predictions \citep{optionsymbol2025}. It shows that changing option symbols can change model decisions. However, it does not examine whether these changes affect demographic fairness.
+
+\section*{Q3: Novelty of Approach}
+
+Our project connects these research directions. We use JobFair to evaluate the fairness of decision models. We also explore whether structured output design is associated with differences in fairness.
+
+Unlike previous studies that mainly focus on LLMs, our project focuses on decision models. We examine how different output formats and decision options relate to fairness outcomes. Our goal is to better understand whether structured output design plays a role in model fairness.
+
+\section*{Q4: Impact and Motivation}
+Decision models, such as Jev, have recently attracted growing attention. These models may be used in important applications such as hiring. However, their fairness remains underexplored.
+
+Our project aims to better understand fairness in decision models and whether structured output design is related to fairness outcomes. The results may help researchers and developers identify potential biases and design fairer decision-making systems.
+
+\section*{Q5: Risks and Assumptions}
+Our project assumes that JobFair is suitable for evaluating fairness in decision models. However, the benchmark may not fully represent real-world hiring scenarios.
+
+Another risk is that different decision models may support different output formats. This could make fair comparisons difficult. In addition, changing the output design may not lead to significant differences in fairness.
+
+Finally, our experiments may be limited by the number of models and test cases. Therefore, our findings may not generalize to all decision models.
+
+\section*{Q6: Resources}
+We will use the publicly available JobFair benchmark as our evaluation dataset. We will also use Python to run experiments and analyze fairness metrics. These resources are already available.
+
+The main resource we still need is API access to decision models, such as Jev. We plan to use hosted APIs for our experiments, so no local GPU resources are required.
+
+\newpage
+\section*{Q7: Weekly Plan}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{lp{4.3in}}
+\toprule
+\textbf{Week} & \textbf{Plan} \\
+\midrule
+Oct 12--18 (reading week) &
+Review related work and finalize research questions. \\
+
+Oct 19--25 &
+Set up the JobFair benchmark and obtain decision model API access. \\
+
+Oct 26--Nov 1 &
+Implement the evaluation pipeline and test a small sample. \\
+
+Nov 2--8 &
+Run fairness experiments on decision models using JobFair. \\
+
+Nov 9--15 &
+Test different structured output designs and collect results. \\
+
+Nov 16--22 &
+Analyze experimental results and prepare figures and tables. \\
+
+Nov 23--29 &
+Write the first draft of the project report. \\
+
+Nov 30--Dec 4 &
+Revise, finalize, and submit the project report. \\
+
+\bottomrule
+\end{tabular}
+\end{center}
+
+
+\section*{Q8: Milestones and Success Criteria}
+
+\begin{enumerate}
+    \item \textbf{Benchmark Setup and Evaluation.}
+    Set up JobFair and evaluate decision models using their default output designs.
+
+    \textit{Success Criteria:} Successfully run the benchmark on at least two decision models and obtain reproducible fairness results.
+
+    \item \textbf{Structured Output Experiments.}
+    Evaluate how different structured output designs affect hiring decisions.
+
+    \textit{Success Criteria:} Test at least two output designs for each model and measure differences in fairness using the same evaluation metrics.
+
+    \item \textbf{Results Analysis and Reporting.}
+    Analyze the experimental results and investigate the relationship between output design and fairness.
+
+    \textit{Success Criteria:} Identify and explain any observed fairness differences, or report that no meaningful differences were found. Summarize the findings and limitations in the final report.
+\end{enumerate}
+
+\section*{Tools and Assistance}
+
+We plan to use AI tools, such as ChatGPT and Claude, to assist with literature review, coding, debugging, and writing. All AI-generated content will be reviewed and verified by our team. We will conduct the experiments, analyze the results, and write the report independently.
+
+% References are excluded from the two-page limit. Replace the example citation
+% and bibliography entry with sources relevant to your proposal.
+% latexmk runs BibTeX automatically.
+
+\newpage
+\section*{AI Disclosure Statement}
+
+We used ChatGPT to assist with brainstorming, language editing, and organizing this proposal. All AI-generated content was reviewed and revised by our team. The research questions, project design, and final content are our responsibility.
+
+\newpage
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}
+
