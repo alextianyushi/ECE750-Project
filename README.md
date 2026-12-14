@@ -29,6 +29,7 @@ on the resume, the factor that fairness audits usually test, as a reference poin
 | [`Dataset/`](Dataset/) | The 300 JobFair resumes (`train.csv`) and the JobFair paper |
 | [`experiments/`](experiments/) | Experiment code, raw results, analysis tables and figures (see its [README](experiments/README.md)) |
 | [`Report/`](Report/) | Final report ([`final-report.pdf`](Report/final-report.pdf)) and its LaTeX source |
+| [`Slides/`](Slides/) | Slides for the recorded presentation |
 
 ## Reproducing the results
 
